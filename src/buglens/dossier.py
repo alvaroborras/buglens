@@ -8,15 +8,22 @@ from pathlib import Path
 from buglens.models import BugDossier, TestFailure
 
 
+from buglens.models import BugDossier, SourceSnippet, TestFailure
+
+
 def build_dossier(
     failures: list[TestFailure],
     error_message: str | None = None,
+    snippets: list[SourceSnippet] | None = None,
+    changed_files: list[Path] | None = None,
 ) -> BugDossier:
     """Build a BugDossier from parsed test failures.
 
     Args:
         failures: List of test failures from failure_parser.
         error_message: Optional error message if pytest itself failed.
+        snippets: Optional source snippets from source_context.
+        changed_files: Optional list of changed files from git_context.
 
     Returns:
         A BugDossier ready for serialization.
@@ -37,6 +44,8 @@ def build_dossier(
     return BugDossier(
         failure=primary,
         status="has_failures",
+        snippets=snippets or [],
+        changed_files=changed_files or [],
         suggested_next_commands=suggested,
     )
 

@@ -87,7 +87,18 @@ def test(
     # Show summary
     _print_summary(summary)
 
-    dossier = build_dossier(failures)
+    # Collect source context and git context for failures
+    snippets = []
+    changed_files = []
+    if failures:
+        from buglens.source_context import collect_snippets
+        from buglens.git_context import get_changed_files
+
+        primary = failures[0]
+        snippets = collect_snippets(primary.file, primary.line, root)
+        changed_files = get_changed_files(root)
+
+    dossier = build_dossier(failures, snippets=snippets, changed_files=changed_files)
 
     output_dir = ensure_buglens_dir(root)
     json_path, md_path = write_dossier(dossier, output_dir)
