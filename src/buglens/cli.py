@@ -240,6 +240,128 @@ def _print_summary(summary: dict[str, int]) -> None:
 
 
 
+@app.command()
+def trace(
+    nodeid: Annotated[
+        str,
+        typer.Argument(help="pytest nodeid of the test to trace."),
+    ],
+    locals_depth: Annotated[
+        int,
+        typer.Option(
+            "--locals-depth",
+            "-d",
+            help="Maximum depth for variable expansion.",
+        ),
+    ] = 2,
+    output: Annotated[
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            help="Write trace output to file instead of stdout.",
+        ),
+    ] = None,
+    remote: Annotated[
+        bool,
+        typer.Option(
+            "--remote",
+            help="Allow remote debugger access (requires --dangerously-allow-remote).",
+        ),
+    ] = False,
+    dangerously_allow_remote: Annotated[
+        bool,
+        typer.Option(
+            "--dangerously-allow-remote",
+            hidden=True,
+            help="Required for remote debugger access.",
+        ),
+    ] = False,
+) -> None:
+    """Run a single test under debugpy and capture locals/frames."""
+    root = find_project_root()
+    if root is None:
+        console.print("[red]Error:[/red] Could not find project root.")
+        raise typer.Exit(code=2)
+
+    from buglens.debug_session import run_debug_trace
+    from buglens.security import write_audit_log
+
+    console.print(f"[bold]Tracing[/bold] {nodeid}")
+
+    trace_result = run_debug_trace(
+        nodeid=nodeid,
+        project_path=root,
+        locals_depth=locals_depth,
+        allow_remote=remote,
+        dangerously_allow_remote=dangerously_allow_remote,
+    )
+
+    # Write audit log
+    write_audit_log(
+        str(root / ".buglens"),
+        command=f"trace {nodeid}",
+        target=nodeid,
+        binding="127.0.0.1" if not remote else "0.0.0.0",
+    )
+
+    if trace_result.error:
+        console.print(f"[red]Error:[/red] {trace_result.error}")
+        raise typer.Exit(code=1)
+
+    content = trace_result.model_dump_json(indent=2)
+    if output:
+        output.write_text(content)
+        console.print(f"[green]Trace written to[/green] {output}")
+    else:
+        console.print(Syntax(content, "json", theme="monokai"))
+
+
+@app.command()
+def mcp(
+    port: Annotated[
+        int,
+        typer.Option(
+            "--port",
+            "-p",
+            help="Port for the MCP server (0 = auto).",
+        ),
+    ] = 0,
+    remote: Annotated[
+        bool,
+        typer.Option(
+            "--remote",
+            help="Allow remote access (requires --dangerously-allow-remote).",
+        ),
+    ] = False,
+    dangerously_allow_remote: Annotated[
+        bool,
+        typer.Option(
+            "--dangerously-allow-remote",
+            hidden=True,
+            help="Required for remote MCP access.",
+        ),
+    ] = False,
+) -> None:
+    """Start an MCP server exposing buglens debugging tools."""
+    from buglens.mcp_server import run_mcp_server
+
+    host = "0.0.0.0" if dangerously_allow_remote else "127.0.0.1"
+
+    if remote and not dangerously_allow_remote:
+        console.print(
+            "[red]Error:[/red] Remote access requires --dangerously-allow-remote. This is a security measure."
+        )
+        raise typer.Exit(code=1)
+
+    console.print(f"[green]Starting buglens MCP server on {host}:{port or 'auto'}[/green]")
+    run_mcp_server(
+        host=host,
+        port=port,
+        dangerously_allow_remote=dangerously_allow_remote,
+    )
+
+
 def _print_json_dossier(dossier: BugDossier) -> None:
     """Pretty-print a BugDossier as JSON with syntax highlighting."""
     content = dossier.model_dump_json(indent=2)
