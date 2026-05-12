@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 from pathlib import Path
 from typing import Annotated
 
@@ -91,8 +90,8 @@ def test(
     snippets = []
     changed_files = []
     if failures:
-        from buglens.source_context import collect_snippets
         from buglens.git_context import get_changed_files
+        from buglens.source_context import collect_snippets
 
         primary = failures[0]
         snippets = collect_snippets(primary.file, primary.line, root)
@@ -137,12 +136,11 @@ def inspect(
         content = file_path.read_text()
         console.print(Syntax(content, "markdown", theme="monokai"))
     else:
+        ext = file_path.suffix
         console.print(
-            f"[yellow]Warning:[/yellow] Unknown file format. Expected .json or .md, got {file_path.suffix}"
+            f"[yellow]Warning:[/yellow] Unknown file format (expected .json or .md, got {ext})"
         )
         raise typer.Exit(code=1)
-
-
 @app.command()
 def dossier(
     latest: Annotated[
@@ -349,9 +347,11 @@ def mcp(
     host = "0.0.0.0" if dangerously_allow_remote else "127.0.0.1"
 
     if remote and not dangerously_allow_remote:
-        console.print(
-            "[red]Error:[/red] Remote access requires --dangerously-allow-remote. This is a security measure."
+        msg = (
+            "[red]Error:[/red] Remote access requires --dangerously-allow-remote. "
+            "This is a security measure."
         )
+        console.print(msg)
         raise typer.Exit(code=1)
 
     console.print(f"[green]Starting buglens MCP server on {host}:{port or 'auto'}[/green]")

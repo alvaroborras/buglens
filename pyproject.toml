@@ -23,9 +23,8 @@ dependencies = [
 buglens = "buglens.cli:app"
 
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build.api"
-
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-v", "--tb=short"]
@@ -44,5 +43,6 @@ python_version = "3.12"
 strict = true
 warn_unused_ignores = true
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/buglens"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

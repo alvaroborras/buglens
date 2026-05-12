@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import sys
+from datetime import UTC
 
 SECURITY_WARNING = (
-    "WARNING: Remote debugger access enabled. This allows arbitrary code execution in the debugged process. Only use on trusted networks."
+    "WARNING: Remote debugger access enabled. This allows arbitrary code execution in the debugged process. Only use on trusted networks."  # noqa: E501
 )
 
 
@@ -37,7 +38,7 @@ def validate_binding(
     if host in ("0.0.0.0", "::", "") or not host.startswith("127."):
         if not dangerously_allow_remote:
             raise SecurityError(
-                "Remote debugger access requires --remote --dangerously-allow-remote. This is a security measure to prevent arbitrary code execution."
+                "Remote debugger access requires --remote --dangerously-allow-remote. This is a security measure to prevent arbitrary code execution."  # noqa: E501
             )
         print(SECURITY_WARNING, file=sys.stderr)
         return host
@@ -61,11 +62,11 @@ def write_audit_log(
         user: Optional user identifier.
     """
     import os
-    from datetime import datetime, timezone
+    from datetime import datetime
     from pathlib import Path
 
     log_path = Path(log_dir) / "audit.log"
-    timestamp = datetime.now(tz=timezone.utc).isoformat()
+    timestamp = datetime.now(tz=UTC).isoformat()
     user_info = user or os.environ.get("USER", "unknown")
 
     entry = f"[{timestamp}] command={command} target={target} binding={binding} user={user_info}\n"

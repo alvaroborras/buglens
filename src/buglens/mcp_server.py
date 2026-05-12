@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 from buglens.dossier import load_dossier
 from buglens.failure_parser import parse_failures
 from buglens.git_context import get_changed_files
@@ -105,7 +104,7 @@ def create_mcp_server(
         return {"files": [str(f) for f in changed]}
 
     @mcp.tool()
-    def write_dossier(project_path: str, format: str = "markdown") -> dict:  # noqa: A002
+    def write_dossier(project_path: str, format: str = "markdown") -> dict:
         """Write (or overwrite) the latest dossier and return its path.
 
         Args:

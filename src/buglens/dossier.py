@@ -5,9 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from buglens.models import BugDossier, TestFailure
-
-
 from buglens.models import BugDossier, SourceSnippet, TestFailure
 
 

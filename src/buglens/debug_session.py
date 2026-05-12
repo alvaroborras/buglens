@@ -129,9 +129,9 @@ class TracePlugin:
                 "function": frame.f_code.co_name,
             }})
             tb = tb.tb_next
-        
+
         self.frames = frames
-        
+
         # Capture locals from the innermost frame
         if call.excinfo.tb is not None:
             f = call.excinfo.tb.tb_frame
